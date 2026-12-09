@@ -38,8 +38,7 @@ curl -s -X POST http://localhost:8000/predict \
 ## 4. La misma petición sin clave
 
 ```bash
-curl -s -i -X POST http://localhost:8000/predict -H "Content-Type: application/json" -d '{"edad": 35}'
-```
+curl -s -i -X POST http://localhost:8000/predict -H "Content-Type: application/json" -d '{"edad": 35}' ```
 
 ```
 HTTP/1.1 401 Unauthorized
@@ -49,6 +48,10 @@ content-length: 41
 content-type: application/json
 ```
 
+## y con una key falsa: 
+```
+{"detail":"API key incorrecta o ausente"}
+```
 ## 5. Frontend conectado
 
 Captura de `http://localhost:8501` con una predicción. Guárdala en esta carpeta
