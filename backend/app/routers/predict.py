@@ -12,7 +12,8 @@ router = APIRouter(tags=["prediccion"], dependencies=[Depends(verificar_api_key)
     "/predict",
     summary="Predecir riesgo de baja",
     responses={401: {"description": "API key incorrecta o ausente"}},
-)
+) 
 def predict(entrada: SocioEntrada) -> PrediccionSalida:
     # TODO C4
-    pass
+    modelo=cargar_modelo()
+    return predecir(entrada, modelo)

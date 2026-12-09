@@ -3,6 +3,7 @@
 El modelo se guarda como un unico joblib con un diccionario:
     {"modelo": Pipeline, "variables": [...], "version": "1.0.0"}
 """
+
 from pathlib import Path
 
 import joblib
@@ -29,9 +30,14 @@ def entrenar(ruta=RUTA_DATOS):
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.2, random_state=SEMILLA, stratify=y
     )
-    modelo = Pipeline([("escalado", StandardScaler()), ("clasificador", LogisticRegression())])
+    modelo = Pipeline(
+        [("escalado", StandardScaler()), ("clasificador", LogisticRegression())]
+    )
     modelo.fit(X_train, y_train)
-    metricas = {"filas": len(limpio), "f1": round(f1_score(y_test, modelo.predict(X_test)), 4)}
+    metricas = {
+        "filas": len(limpio),
+        "f1": round(f1_score(y_test, modelo.predict(X_test)), 4),
+    }
     return modelo, metricas
 
 
@@ -39,7 +45,9 @@ def guardar(modelo, ruta=RUTA_MODELO) -> Path:
     """Guarda el payload en `ruta` creando la carpeta si hace falta (HECHO)."""
     ruta = Path(ruta)
     ruta.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump({"modelo": modelo, "variables": VARIABLES, "version": VERSION_MODELO}, ruta)
+    joblib.dump(
+        {"modelo": modelo, "variables": VARIABLES, "version": VERSION_MODELO}, ruta
+    )
     return ruta
 
 
@@ -50,19 +58,36 @@ def main():
     print("Modelo guardado en", guardar(modelo))
 
 
+from functools import lru_cache
+
+
+@lru_cache
 def cargar_modelo(ruta=RUTA_MODELO) -> dict:
     # TODO C2
-    pass
+    return joblib.load(ruta)
 
 
 def clasificar_riesgo(probabilidad: float) -> str:
     # TODO C2
-    pass
+    if probabilidad < UMBRAL_MEDIO:
+        return "bajo"
+
+    elif probabilidad < UMBRAL_ALTO:
+        return "medio"
+    else:
+        return "alto"
 
 
 def predecir(entrada: SocioEntrada, payload: dict) -> PrediccionSalida:
     # TODO C2
-    pass
+
+    fila = pd.DataFrame([entrada.model_dump()])
+
+    X = codificar(fila)
+
+    probabilidad = round(float(payload["modelo"].predict_proba(X)[0][1]), 4)
+
+    return PrediccionSalida(probabilidad_baja=probabilidad, riesgo=clasificar_riesgo(probabilidad), version_modelo=payload["version"])
 
 
 if __name__ == "__main__":

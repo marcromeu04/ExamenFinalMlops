@@ -248,7 +248,7 @@ docker compose up --build
 curl -s http://localhost:8000/health
 curl -s -X POST http://localhost:8000/predict \
   -H "Content-Type: application/json" \
-  -H "X-API-Key: <TU_CLAVE>" \
+  -H "X-API-Key:gym" \
   -d '{"edad": 35, "meses_antiguedad": 12, "visitas_mes": 6, "plan": "estandar", "cuota_mensual": 42.0, "entrenador_personal": "no", "quejas_ultimo_anio": 0}'
 ```
 

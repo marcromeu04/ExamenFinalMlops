@@ -7,9 +7,9 @@ Pega debajo de cada apartado la salida **real** de tu terminal (Git Bash).
 ```bash
 docker compose ps
 ```
-
-```
-(pega aquí la salida)
+NAME                         IMAGE                      COMMAND                  SERVICE    CREATED              STATUS              PORTS
+examen-gimnasio-backend-1    examen-gimnasio-backend    "uv run --no-dev uvi…"   backend    About a minute ago   Up About a minute   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+examen-gimnasio-frontend-1   examen-gimnasio-frontend   "uv run --no-dev str…"   frontend   About a minute ago   Up About a minute   0.0.0.0:8501->8501/tcp, [::]:8501->8501/tcp
 ```
 
 ## 2. Backend vivo
@@ -19,21 +19,21 @@ curl -s http://localhost:8000/health
 ```
 
 ```
-(pega aquí la salida)
-```
+{"status":"ok"}
+    
+  ```
 
 ## 3. Predicción desde otra terminal, con la clave
 
 ```bash
 curl -s -X POST http://localhost:8000/predict \
   -H "Content-Type: application/json" \
-  -H "X-API-Key: <TU_CLAVE>" \
+  -H "X-API-Key:gym" \
   -d '{"edad": 35, "meses_antiguedad": 12, "visitas_mes": 6, "plan": "estandar", "cuota_mensual": 42.0, "entrenador_personal": "no", "quejas_ultimo_anio": 0}'
 ```
-
+{"probabilidad_baja":0.6054,"riesgo":"alto","version_modelo":"1.0.0"}
 ```
-(pega aquí la salida)
-```
+{"probabilidad_baja":0.6054,"riesgo":"alto","version_modelo":"1.0.0"}```
 
 ## 4. La misma petición sin clave
 
@@ -42,7 +42,11 @@ curl -s -i -X POST http://localhost:8000/predict -H "Content-Type: application/j
 ```
 
 ```
-(pega aquí la salida: debe ser 401)
+HTTP/1.1 401 Unauthorized
+date: Wed, 09 Dec 2026 17:55:15 GMT
+server: uvicorn
+content-length: 41
+content-type: application/json
 ```
 
 ## 5. Frontend conectado
@@ -57,5 +61,20 @@ uv run --no-project python scripts/nota.py
 ```
 
 ```
-(pega aquí la tabla final)
-```
+Ejecutando tests del backend...
+
+Bloque                          Tests       Puntos
+A - Proyecto y entorno           5/5      1.50 / 1.5
+B - Datos y preprocesado        13/13     2.50 / 2.5
+C - Contrato, modelo y API      33/33     3.50 / 3.5
+
+D - Despliegue con Docker Compose
+  [x] Backend en contenedor responde en :8000/health (0.75)
+  [x] POST /predict: 200 con la clave de .env y 401 sin ella (0.75)
+  [x] Frontend en contenedor responde en :8501 (0.5)
+  [x] El frontend llega al backend por la red de compose (0.5)
+D - Despliegue                            2.50 / 2.5
+
+NOTA ORIENTATIVA                          10.00 / 10```
+
+
